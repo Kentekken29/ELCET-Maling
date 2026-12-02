@@ -10,6 +10,7 @@ use App\Models\Student;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class DomainService
 {
@@ -110,7 +111,15 @@ class DomainService
     protected function resolveStudentId(?string $name = null, ?int $id = null): int
     {
         if ($id !== null) {
-            return $id;
+            $student = Student::query()->findOrFail($id);
+
+            if (! $student->is_active) {
+                throw ValidationException::withMessages([
+                    'student_name' => 'This student account is inactive. Reactivate it before creating an enrollment.',
+                ]);
+            }
+
+            return $student->id;
         }
 
         $cleanName = $this->titleCase($this->sanitizeString($name ?? ''));
@@ -124,6 +133,12 @@ class DomainService
             $student = Student::query()
                 ->where('user_id', $user->id)
                 ->first();
+
+            if ($student && ! $student->is_active) {
+                throw ValidationException::withMessages([
+                    'student_name' => 'This student account is inactive. Reactivate it before creating an enrollment.',
+                ]);
+            }
 
             if (! $student) {
                 $student = Student::create([
@@ -146,6 +161,12 @@ class DomainService
             ->first();
 
         if ($student) {
+            if (! $student->is_active) {
+                throw ValidationException::withMessages([
+                    'student_name' => 'This student account is inactive. Reactivate it before creating an enrollment.',
+                ]);
+            }
+
             return $student->id;
         }
 
@@ -168,7 +189,15 @@ class DomainService
     protected function resolveCourseId(?string $name = null, ?int $id = null): int
     {
         if ($id !== null) {
-            return $id;
+            $course = Course::query()->findOrFail($id);
+
+            if ($course->is_archived) {
+                throw ValidationException::withMessages([
+                    'course_name' => 'This course is archived. Restore it before creating an enrollment.',
+                ]);
+            }
+
+            return $course->id;
         }
 
         $cleanName = $this->sanitizeString($name ?? '');
@@ -183,6 +212,12 @@ class DomainService
             ->first();
 
         if ($course) {
+            if ($course->is_archived) {
+                throw ValidationException::withMessages([
+                    'course_name' => 'This course is archived. Restore it before creating an enrollment.',
+                ]);
+            }
+
             return $course->id;
         }
 
@@ -218,7 +253,9 @@ class DomainService
             $discount = round((float) ($data['discount_applied'] ?? 0), 2);
 
             if (Enrollment::where('student_id', $studentId)->where('course_id', $courseId)->exists()) {
-                throw new \InvalidArgumentException('This student is already enrolled in this course.');
+                throw ValidationException::withMessages([
+                    'student_name' => 'This student is already enrolled in this course.',
+                ]);
             }
 
             if ($discount > $course->fee) {
@@ -290,6 +327,10 @@ class DomainService
 
             // If it already exists, just return it
             if ($enrollment->certificate) {
+                if ($enrollment->certificate->is_archived) {
+                    throw new \DomainException('This certificate is archived. Restore it before issuing another certificate.');
+                }
+
                 return $enrollment->certificate;
             }
 

@@ -9,9 +9,12 @@ class Certificate extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['enrollment_id', 'issued_at'];
+    protected $fillable = ['enrollment_id', 'issued_at', 'is_archived'];
 
-    protected $casts = ['issued_at' => 'datetime'];
+    protected $casts = [
+        'issued_at' => 'datetime',
+        'is_archived' => 'boolean',
+    ];
 
     // A certificate belongs to one enrollment
     public function enrollment()

@@ -342,6 +342,45 @@ class ExampleTest extends TestCase
         ]);
     }
 
+    public function test_duplicate_enrollment_shows_an_error_below_the_student_field(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $instructor = Instructor::create(['name' => 'John Doe']);
+        $student = Student::create(['name' => 'Jane Doe', 'email' => 'jane@example.com']);
+        $course = Course::create([
+            'code' => 'WEB-101',
+            'title' => 'Introduction to Web Design',
+            'instructor_id' => $instructor->id,
+            'fee' => 1500,
+        ]);
+        Enrollment::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'enrollment_date' => '2026-11-16',
+            'discount_applied' => 100,
+            'completion_percentage' => 0,
+        ]);
+
+        $response = $this->followingRedirects()
+            ->from(route('enrollments.create'))
+            ->post(route('enrollments.store'), [
+                'student_name' => 'Jane Doe',
+                'course_name' => 'Introduction to Web Design',
+                'enrollment_date' => '2026-11-24',
+                'discount_applied' => '0.00',
+                'completion_percentage' => '0',
+            ]);
+
+        $response
+            ->assertOk()
+            ->assertSeeInOrder([
+                'name="student_name"',
+                'This student is already enrolled in this course.',
+            ]);
+        $this->assertDatabaseCount('enrollments', 1);
+    }
+
     public function test_enrollment_create_form_allows_any_date(): void
     {
         $this->actingAs(User::factory()->create());

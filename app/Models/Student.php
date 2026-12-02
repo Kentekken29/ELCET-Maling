@@ -10,7 +10,11 @@ class Student extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['email', 'name', 'user_id'];
+    protected $fillable = ['email', 'name', 'user_id', 'is_active'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 
     public function user(): BelongsTo
     {

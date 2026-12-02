@@ -10,6 +10,10 @@
             <p class="mt-2 text-sm text-muted-foreground">Enter your email and password to continue.</p>
         </div>
 
+        @if (session('status'))
+            <p role="status" class="mb-5 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-foreground">{{ session('status') }}</p>
+        @endif
+
         <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
             @csrf
             <div class="space-y-2">
@@ -21,6 +25,9 @@
                 <label for="password" class="text-sm font-medium">Password</label>
                 <input id="password" name="password" type="password" required autocomplete="current-password" class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 @error('password') <p class="text-sm text-destructive">{{ $message }}</p> @enderror
+                <p class="text-right text-sm">
+                    <a href="{{ route('password.request') }}" class="font-medium text-foreground underline-offset-4 hover:underline">Forgot password?</a>
+                </p>
             </div>
             <label for="remember" class="flex items-center gap-2 text-sm text-muted-foreground">
                 <input id="remember" name="remember" type="checkbox" value="1" class="size-4 rounded border-input accent-primary">

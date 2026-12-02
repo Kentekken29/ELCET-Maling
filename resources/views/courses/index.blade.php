@@ -26,13 +26,14 @@
             <p role="alert" class="border-b border-destructive/20 bg-destructive/5 px-5 py-3 text-sm text-destructive">{{ $message }}</p>
         @enderror
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-left text-sm">
+            <table class="w-full min-w-[840px] text-left text-sm">
                 <thead class="bg-muted/50 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     <tr>
                         <th scope="col" class="px-5 py-3">Course</th>
                         <th scope="col" class="px-5 py-3">Instructor</th>
                         <th scope="col" class="px-5 py-3">Students</th>
                         <th scope="col" class="px-5 py-3 text-right">Fee</th>
+                        <th scope="col" class="px-5 py-3 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -68,10 +69,17 @@
                                     </div>
                                 </form>
                             </td>
+                            <td class="px-5 py-4 text-right">
+                                <form method="POST" action="{{ route('courses.archive', $course) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="inline-flex h-8 items-center rounded-md border border-input bg-background px-2.5 text-xs font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Archive</button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-5 py-12 text-center">
+                            <td colspan="5" class="px-5 py-12 text-center">
                                 <p class="font-medium">Your catalog is empty</p>
                                 <p class="mt-1 text-sm text-muted-foreground">Create a course to start building your learning catalog.</p>
                                 <a href="{{ route('courses.create') }}" class="mt-4 inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium shadow-sm hover:bg-accent">Create your first course</a>

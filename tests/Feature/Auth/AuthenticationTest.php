@@ -14,7 +14,8 @@ class AuthenticationTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Log in to your account');
+            ->assertSee('Log in to your account')
+            ->assertSee('O-ELCET');
     }
 
     public function test_guest_can_view_registration_form(): void
@@ -98,6 +99,24 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'taylor@example.com',
             'password' => 'incorrect-pass',
+        ])->assertSessionHasErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ]);
+
+        $this->assertGuest();
+    }
+
+    public function test_login_rejects_a_deactivated_user_account(): void
+    {
+        User::factory()->create([
+            'email' => 'inactive@example.com',
+            'password' => 'secure-pass-123',
+            'is_active' => false,
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => 'inactive@example.com',
+            'password' => 'secure-pass-123',
         ])->assertSessionHasErrors([
             'email' => 'The provided credentials do not match our records.',
         ]);

@@ -22,7 +22,7 @@ class AuthController extends Controller
     {
         $credentials = $request->safe()->only(['email', 'password']);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
             return back()
                 ->withErrors(['email' => 'The provided credentials do not match our records.'])
                 ->onlyInput('email');
@@ -51,6 +51,7 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'user_id' => $user->id,
+                'is_active' => true,
             ]);
         } else {
             Student::create([

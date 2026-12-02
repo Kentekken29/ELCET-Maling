@@ -25,8 +25,11 @@
         @error('net_amount_paid')
             <p role="alert" class="border-b border-destructive/20 bg-destructive/5 px-5 py-3 text-sm text-destructive">{{ $message }}</p>
         @enderror
+        @error('certificate')
+            <p role="alert" class="border-b border-destructive/20 bg-destructive/5 px-5 py-3 text-sm text-destructive">{{ $message }}</p>
+        @enderror
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px] text-left text-sm">
+            <table class="w-full min-w-[1040px] text-left text-sm">
                 <thead class="bg-muted/50 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     <tr>
                         <th scope="col" class="px-5 py-3">Student</th>
@@ -35,6 +38,7 @@
                         <th scope="col" class="px-5 py-3">Progress</th>
                         <th scope="col" class="px-5 py-3">Certificate</th>
                         <th scope="col" class="px-5 py-3 text-right">Net fee</th>
+                        <th scope="col" class="px-5 py-3 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -58,10 +62,17 @@
                                 </div>
                             </td>
                             <td class="px-5 py-4">
-                                @if ($enrollment->certificate)
-                                    <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">Issued</span>
+                                @if ($enrollment->certificate && ! $enrollment->certificate->is_archived)
+                                    <a href="{{ route('certificates.show', $enrollment->certificate) }}" class="inline-flex h-8 items-center rounded-md border border-input bg-background px-2.5 text-xs font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">View certificate</a>
+                                @elseif ($enrollment->certificate?->is_archived)
+                                    <a href="{{ route('archive.index') }}" class="text-xs font-medium text-muted-foreground underline-offset-4 hover:underline">Certificate archived</a>
+                                @elseif ($enrollment->completion_percentage === 100)
+                                    <form method="POST" action="{{ route('certificates.store', $enrollment) }}">
+                                        @csrf
+                                        <button type="submit" class="inline-flex h-8 items-center rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Issue certificate</button>
+                                    </form>
                                 @else
-                                    <span class="text-xs text-muted-foreground">—</span>
+                                    <span class="text-xs text-muted-foreground">Complete course to qualify</span>
                                 @endif
                             </td>
                             <td class="px-5 py-4">
@@ -86,10 +97,17 @@
                                     </div>
                                 </form>
                             </td>
+                            <td class="px-5 py-4 text-right">
+                                <form method="POST" action="{{ route('enrollments.archive', $enrollment) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="inline-flex h-8 items-center rounded-md border border-input bg-background px-2.5 text-xs font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Archive</button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-12 text-center">
+                            <td colspan="7" class="px-5 py-12 text-center">
                                 <p class="font-medium">No enrollments yet</p>
                                 <p class="mt-1 text-sm text-muted-foreground">Create an enrollment to start tracking learner progress.</p>
                                 <a href="{{ route('enrollments.create') }}" class="mt-4 inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium shadow-sm hover:bg-accent">Create your first enrollment</a>

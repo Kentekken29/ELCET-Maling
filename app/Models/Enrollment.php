@@ -10,11 +10,12 @@ class Enrollment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'student_id', 
-        'course_id', 
+        'student_id',
+        'course_id',
         'enrollment_date',
-        'discount_applied', 
-        'completion_percentage'
+        'discount_applied',
+        'completion_percentage',
+        'status',
     ];
 
     protected $casts = [
@@ -45,6 +46,6 @@ class Enrollment extends Model
     // We don't store this in the DB to maintain 3NF, we calculate it on the fly.
     public function getNetAmountPaidAttribute()
     {
-        return (float)$this->course->fee - (float)$this->discount_applied;
+        return (float) $this->course->fee - (float) $this->discount_applied;
     }
 }
