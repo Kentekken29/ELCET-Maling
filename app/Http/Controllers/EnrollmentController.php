@@ -12,10 +12,8 @@ use Illuminate\Http\RedirectResponse;
 
 class EnrollmentController extends Controller
 {
-    // Inject the DomainService via the constructor
     public function __construct(protected DomainService $service) {}
 
-    // 1. Retrieve paginated records with eager-loaded relationships
     public function index()
     {
         $enrollments = Enrollment::query()
@@ -41,7 +39,6 @@ class EnrollmentController extends Controller
         return view('enrollments.index', compact('enrollments'));
     }
 
-    // 2. Return creation interface or required dependency data
     public function create()
     {
         return view('enrollments.create', [
@@ -60,7 +57,6 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    // 3. Validate and delegate to Service class
     public function store(StoreEnrollmentRequest $request)
     {
         $this->service->createEnrollment($request->validated());
@@ -68,10 +64,9 @@ class EnrollmentController extends Controller
         return redirect()->route('enrollments.index')->with('success', 'Enrollment created successfully.');
     }
 
-    // 4. Validate and delegate data updates to Service class
-    public function update(UpdateEnrollmentRequest $request, $id)
+    public function update(UpdateEnrollmentRequest $request, Enrollment $enrollment)
     {
-        $this->service->updateEnrollment((int) $id, $request->validated());
+        $this->service->updateEnrollment($enrollment, $request->validated());
 
         return redirect()->route('enrollments.index')->with('success', 'Enrollment updated successfully.');
     }

@@ -14,6 +14,27 @@ class StudentControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_students_with_the_same_name_are_listed_by_id(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $firstStudent = Student::create([
+            'name' => 'Alex Kim',
+            'email' => 'alex.first@example.com',
+        ]);
+        $secondStudent = Student::create([
+            'name' => 'Alex Kim',
+            'email' => 'alex.second@example.com',
+        ]);
+
+        $this->get(route('students.index'))
+            ->assertOk()
+            ->assertViewHas('students', fn ($students): bool => $students->getCollection()->pluck('id')->all() === [
+                $firstStudent->id,
+                $secondStudent->id,
+            ]);
+    }
+
     public function test_deactivating_and_reactivating_a_student_preserves_account_and_enrollments(): void
     {
         $user = User::factory()->create([

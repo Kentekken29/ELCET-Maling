@@ -19,6 +19,10 @@ class ProfileTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('Personal information')
+            ->assertSee('Appearance')
+            ->assertSee('data-appearance-option="light"', false)
+            ->assertSee('data-appearance-option="dark"', false)
+            ->assertSee('data-appearance-option="system"', false)
             ->assertSee('Change password')
             ->assertSee($user->email);
     }

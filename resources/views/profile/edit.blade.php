@@ -3,10 +3,21 @@
 @section('title', 'Profile settings')
 
 @section('content')
-    <div class="mb-8">
-        <p class="mb-2 text-sm font-medium text-muted-foreground">Workspace / Account</p>
-        <h1 class="text-3xl font-semibold tracking-tight">Profile settings</h1>
-        <p class="mt-2 text-sm text-muted-foreground">Manage your account details and password.</p>
+    <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <p class="mb-2 text-sm font-medium text-muted-foreground">Workspace / Account</p>
+            <h1 class="text-3xl font-semibold tracking-tight">Profile settings</h1>
+            <p class="mt-2 text-sm text-muted-foreground">Manage your account details, appearance, and password.</p>
+        </div>
+        <section id="appearance" class="shrink-0 sm:mr-4 sm:pt-1" aria-labelledby="appearance-heading">
+            <h2 id="appearance-heading" class="mb-2 text-xs font-semibold text-muted-foreground">Appearance</h2>
+            <div class="inline-flex rounded-lg border border-border bg-card p-1 shadow-sm" role="group" aria-label="Choose a theme">
+                <button type="button" data-appearance-option="light" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Light</button>
+                <button type="button" data-appearance-option="dark" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Dark</button>
+                <button type="button" data-appearance-option="system" aria-pressed="false" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">System</button>
+            </div>
+            <p class="sr-only" aria-live="polite" data-appearance-status></p>
+        </section>
     </div>
 
     @if (session('password_success'))

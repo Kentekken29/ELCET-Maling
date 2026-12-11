@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enrollment extends Model
 {
@@ -24,20 +26,17 @@ class Enrollment extends Model
         'completion_percentage' => 'integer',
     ];
 
-    // An enrollment belongs to one student
-    public function student()
+    public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
-    // An enrollment belongs to one course
-    public function course()
+    public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
 
-    // An enrollment has one certificate (if completed)
-    public function certificate()
+    public function certificate(): HasOne
     {
         return $this->hasOne(Certificate::class);
     }

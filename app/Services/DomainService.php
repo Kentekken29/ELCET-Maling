@@ -14,30 +14,21 @@ use Illuminate\Validation\ValidationException;
 
 class DomainService
 {
-    /* ==========================================
-     * SANITIZATION HELPERS (Rubric Requirement)
-     * ========================================== */
-
     protected function sanitizeString(?string $value): ?string
     {
         if ($value === null) {
             return null;
         }
 
-        // Strips HTML tags and trims whitespace
         return trim(strip_tags($value));
     }
 
     protected function titleCase(string $value): string
     {
-        // "juan dela cruz" becomes "Juan Dela Cruz"
         return Str::title($value);
     }
 
-    /* ==========================================
-     * COURSE LOGIC
-     * ========================================== */
-
+    // Instructor and course operations
     protected function resolveInstructorId(?string $name = null, ?int $id = null): int
     {
         if ($id !== null) {
@@ -63,6 +54,15 @@ class DomainService
         return $instructor->id;
     }
 
+    public function createInstructor(array $data): Instructor
+    {
+        return DB::transaction(function () use ($data) {
+            return Instructor::create([
+                'name' => $this->titleCase($this->sanitizeString($data['name'])),
+            ]);
+        });
+    }
+
     public function createCourse(array $data): Course
     {
         return DB::transaction(function () use ($data) {
@@ -75,11 +75,9 @@ class DomainService
         });
     }
 
-    public function updateCourse(int $id, array $data): Course
+    public function updateCourse(Course $course, array $data): Course
     {
-        return DB::transaction(function () use ($id, $data) {
-            $course = Course::findOrFail($id);
-
+        return DB::transaction(function () use ($course, $data) {
             $course->update([
                 'code' => isset($data['code']) ? strtoupper($this->sanitizeString($data['code'])) : $course->code,
                 'title' => isset($data['title']) ? $this->sanitizeString($data['title']) : $course->title,
@@ -91,23 +89,7 @@ class DomainService
         });
     }
 
-    /* ==========================================
-     * INSTRUCTOR LOGIC (For Title-Casing)
-     * ========================================== */
-
-    public function createInstructor(array $data): Instructor
-    {
-        return DB::transaction(function () use ($data) {
-            return Instructor::create([
-                'name' => $this->titleCase($this->sanitizeString($data['name'])),
-            ]);
-        });
-    }
-
-    /* ==========================================
-     * ENROLLMENT LOGIC
-     * ========================================== */
-
+    // Enrollment operations
     protected function resolveStudentId(?string $name = null, ?int $id = null): int
     {
         if ($id !== null) {
@@ -272,10 +254,9 @@ class DomainService
         });
     }
 
-    public function updateEnrollment(int $id, array $data): Enrollment
+    public function updateEnrollment(Enrollment $enrollment, array $data): Enrollment
     {
-        return DB::transaction(function () use ($id, $data) {
-            $enrollment = Enrollment::findOrFail($id);
+        return DB::transaction(function () use ($enrollment, $data) {
             $payload = [];
 
             if (array_key_exists('student_name', $data) || array_key_exists('student_id', $data)) {
@@ -311,21 +292,17 @@ class DomainService
             return $enrollment->fresh();
         });
     }
-    /* ==========================================
-     * CERTIFICATE BUSINESS RULE (Exam Requirement)
-     * ========================================== */
 
+    // Certificate issuance
     public function issueCertificate(int $enrollmentId): Certificate
     {
         return DB::transaction(function () use ($enrollmentId) {
             $enrollment = Enrollment::with('certificate')->findOrFail($enrollmentId);
 
-            // BUSINESS RULE: Prevent generation unless completion is 100%
             if ($enrollment->completion_percentage < 100) {
                 throw new \DomainException('Certificate cannot be issued until completion reaches 100%.');
             }
 
-            // If it already exists, just return it
             if ($enrollment->certificate) {
                 if ($enrollment->certificate->is_archived) {
                     throw new \DomainException('This certificate is archived. Restore it before issuing another certificate.');

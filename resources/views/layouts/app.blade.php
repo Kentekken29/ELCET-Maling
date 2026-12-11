@@ -92,17 +92,18 @@
                         </div>
                     </div>
                     <div>
-                        <p class="px-3 pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Preferences</p>
+                        <p class="px-3 pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Account</p>
                         <div class="space-y-1">
-                            <a href="{{ route('appearance.edit') }}" @class([
+                            <a href="{{ route('profile.edit') }}#appearance" @class([
                                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                                'bg-accent text-accent-foreground' => request()->routeIs('appearance.*'),
-                                'text-muted-foreground hover:bg-accent hover:text-accent-foreground' => ! request()->routeIs('appearance.*'),
+                                'bg-accent text-accent-foreground' => request()->routeIs('profile.*'),
+                                'text-muted-foreground hover:bg-accent hover:text-accent-foreground' => ! request()->routeIs('profile.*'),
                             ])>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42M3 12h2m14 0h2M5.64 18.36l1.42-1.42m9.88-9.88 1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+                                    <circle cx="12" cy="8" r="3.5" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 21a7.5 7.5 0 0 1 15 0" />
                                 </svg>
-                                Appearance
+                                Profile settings
                             </a>
                         </div>
                     </div>

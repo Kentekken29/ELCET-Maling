@@ -15,6 +15,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Log in to your account')
+            ->assertSee('data-password-toggle', false)
             ->assertSee('O-ELCET');
     }
 
@@ -22,7 +23,8 @@ class AuthenticationTest extends TestCase
     {
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('Create your account');
+            ->assertSee('Create your account')
+            ->assertSee('data-password-toggle', false);
     }
 
     public function test_registration_creates_user_and_authenticates_them(): void

@@ -301,3 +301,19 @@ document.querySelectorAll('[data-inline-fee-form]').forEach((form) => {
         editButton.focus();
     });
 });
+
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+    const input = toggle.parentElement.querySelector('[data-password-input]');
+    const showIcon = toggle.querySelector('[data-password-show-icon]');
+    const hideIcon = toggle.querySelector('[data-password-hide-icon]');
+
+    toggle.addEventListener('click', () => {
+        const isVisible = input.type === 'text';
+
+        input.type = isVisible ? 'password' : 'text';
+        toggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+        toggle.setAttribute('aria-pressed', String(!isVisible));
+        showIcon.hidden = !isVisible;
+        hideIcon.hidden = isVisible;
+    });
+});

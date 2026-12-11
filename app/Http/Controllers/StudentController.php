@@ -13,9 +13,11 @@ class StudentController extends Controller
     public function index(): View
     {
         $students = Student::query()
+            ->select(['id', 'name', 'email', 'user_id'])
             ->where('is_active', true)
             ->withCount('enrollments')
             ->orderBy('name')
+            ->orderBy('id')
             ->paginate(15);
 
         return view('students.index', compact('students'));
